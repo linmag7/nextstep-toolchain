@@ -247,7 +247,8 @@ commands in this directory with the staged compiler on PATH. The binaries
 are target executables to run in a disposable guest.
 
 ```sh
-for test in portable-libc posix-signatures waitpid waitpid-groups waitpid-restart memory mapped-file fchdir pager
+for test in portable-libc posix-signatures waitpid waitpid-groups waitpid-restart \
+            memory mapped-file fchdir pager patterns memset directory-slash sysconf
 do
     nextstep-gcc -arch i386 -arch m68k -arch sparc -arch hppa \
         -O2 -std=gnu11 -fno-builtin -Werror=incompatible-pointer-types \
@@ -312,7 +313,7 @@ that a write reached the block device.
 
 ## POSIX advice, pathname expansion and descriptor output
 
-Build tests/patterns.c like the smoke test and run ./patterns DIRECTORY
+Run `./patterns DIRECTORY`
 on a writable UFS volume. Use a fresh directory for each run. The program
 creates a subdirectory named after the executable and removes it on success.
 It exercises all five advice modes, preservation of errno and page data,
@@ -320,3 +321,17 @@ an unmapped gap, descriptor ownership, output larger than the internal
 buffer, embedded zero bytes, positional and long double arguments, failed
 writes, directory links, a dangling link, glob flags and callbacks,
 appended groups, offset overflow and cleanup. It requires no kernel changes.
+
+The same program checks trailing escapes in `fnmatch`, the magnitude
+of `LONG_MAX` and its negative, and the return value of `raise` while
+SIGUSR2 is blocked.
+
+## Byte fills, directory paths and page size
+
+Run `./memset` and `./sysconf` without arguments. The first checks
+unaligned fills through direct calls and a function pointer. The second
+compares both page size selectors with `getpagesize()`.
+
+Run `./directory-slash DIRECTORY` in a fresh writable UFS directory.
+It checks trailing slashes on `mkdir` and `rmdir`, including retries
+on nested paths and errors for missing parents and regular files.

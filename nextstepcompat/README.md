@@ -240,7 +240,8 @@ for the remaining selectors. Minor 28 adds `_SC_PAGESIZE` and its alias
 the running kernel. Unknown selectors fail with EINVAL.
 
 tests/build-sysconf.py builds an optimized NIHS probe covering the selectors,
-invalid values, errno preservation and forked descriptor cleanup. The test also compares both page-size queries with getpagesize.
+invalid values, errno preservation and forked descriptor cleanup. The test
+also compares both page-size queries with getpagesize.
 
 The terminal adapters also provide native speed accessors, output draining,
 queue flushing, flow control and timed breaks, plus ctermid. They use the
@@ -253,7 +254,15 @@ This corrects the native formatter exceeding its requested significant-digit
 precision for values such as 123.456, while retaining the standard caller-owned
 buffer contract. Public calls bind to ns33_ symbols and do not replace libsys.
 
-Shared minor 28 appends three functions after the 321 existing entries.
+Shared minor 28 appends five functions after the 321 existing entries.
+The new headers select the Intel `memset`, HPPA `labs` and SPARC `raise`
+adapters only on the affected architectures. The `mkdir` and `rmdir`
+adapters apply on all four targets.
+
+On HPPA, `labs` now returns the correct magnitude for positive inputs
+including `LONG_MAX`. On SPARC, `raise` sends the signal to the calling
+process and returns zero on success, including for blocked signals.
+
 On Intel, including `<string.h>` routes calls and function pointers for
 `memset` through a wrapper that converts the value to unsigned char before
 calling libsys. The Intel word fill can otherwise spread the high bits

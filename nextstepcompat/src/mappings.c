@@ -155,6 +155,14 @@ int ns33_madvise(void *base, size_t len, int advice)
   return mach_error(vm_set_policy(task_self(), addr, size - 1, policy));
 }
 
+int posix_madvise(void *base, size_t len, int advice)
+{
+  int saved = errno;
+  int result = ns33_madvise(base, len, advice) ? errno : 0;
+  errno = saved;
+  return result;
+}
+
 int ns33_munmap(void *base, size_t len)
 {
   vm_address_t addr = (vm_address_t)base;

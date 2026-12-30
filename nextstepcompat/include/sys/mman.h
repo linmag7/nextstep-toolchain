@@ -9,6 +9,11 @@
 #define MS_ASYNC 0x01
 #define MS_INVALIDATE 0x02
 #define MS_SYNC 0x10
+#define POSIX_MADV_NORMAL MADV_NORMAL
+#define POSIX_MADV_RANDOM MADV_RANDOM
+#define POSIX_MADV_SEQUENTIAL MADV_SEQUENTIAL
+#define POSIX_MADV_WILLNEED MADV_WILLNEED
+#define POSIX_MADV_DONTNEED MADV_DONTNEED
 #define MAP_FAILED ((void *)-1)
 #define MAP_FILE 0
 #define MAP_FIXED 0x10
@@ -22,6 +27,7 @@ void *mmap(void *, size_t, int, int, int, off_t) __asm__("_ns33_mmap");
 int munmap(void *, size_t) __asm__("_ns33_munmap");
 int mprotect(void *, size_t, int) __asm__("_ns33_mprotect");
 int msync(void *, size_t, int) __asm__("_ns33_msync");
+int posix_madvise(void *, size_t, int);
 int madvise(void *, size_t, int) __asm__("_ns33_madvise");
 #ifdef __cplusplus
 }

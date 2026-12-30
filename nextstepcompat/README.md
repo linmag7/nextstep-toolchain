@@ -254,6 +254,28 @@ This corrects the native formatter exceeding its requested significant-digit
 precision for values such as 123.456, while retaining the standard caller-owned
 buffer contract. Public calls bind to ns33_ symbols and do not replace libsys.
 
+Shared minor 26 adds msync and madvise to <sys/mman.h>. Both check
+alignment, reject empty or wrapping ranges and verify all pages before
+requesting a Mach operation. The native BSD madvise entry has no effect.
+
+* msync sends only shared file pages to vm_synchronize. It recognizes
+  mappings made through this component. Use its munmap for the same
+  ranges. The native region query cannot distinguish anonymous shared pages
+  from file pages, so the component tracks one bit per 8 KiB page in 64 KiB
+  of demand-zero storage. No extra descriptor is held. A private or anonymous
+  mapping needs no writeback. MS_ASYNC uses the same synchronous path as
+  MS_SYNC and can block. MS_INVALIDATE returns ENOTSUP. The component cannot
+  safely evict every cached copy on this Mach interface.
+* madvise supplies access hints to vm_set_policy. MADV_NORMAL and MADV_RANDOM
+  clear special policy. MADV_SEQUENTIAL requests page-ahead and deactivation
+  and MADV_WILLNEED requests page-ahead. These are object-level hints, so
+  other views of an object may share the policy. There is no guarantee of
+  immediate prefetch. MADV_DONTNEED uses vm_deactivate with the gentle
+  deactivation policy and preserves contents. Do not rely on zero filling.
+
+Serialize operations that replace or remove the same range. Keep the
+mapping, synchronization and unmapping calls in one library instance.
+
 Shared minor 25 adds fchdir. It requires a kernel advertising the private
 descriptor-directory ABI through host_kernel_version. Stock NEXTSTEP 3.3
 and OPENSTEP 4.2 return ENOSYS from the adapter. A direct probe of the

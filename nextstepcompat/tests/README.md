@@ -247,7 +247,7 @@ commands in this directory with the staged compiler on PATH. The binaries
 are target executables to run in a disposable guest.
 
 ```sh
-for test in portable-libc posix-signatures waitpid waitpid-groups waitpid-restart memory mapped-file fchdir
+for test in portable-libc posix-signatures waitpid waitpid-groups waitpid-restart memory mapped-file fchdir pager
 do
     nextstep-gcc -arch i386 -arch m68k -arch sparc -arch hppa \
         -O2 -std=gnu11 -fno-builtin -Werror=incompatible-pointer-types \
@@ -298,3 +298,14 @@ The test checks that two shared views agree and reopens the file to verify
 the written byte. On an extended kernel, append `extended` to check a
 directory descriptor after renaming the directory and replacing its old
 path. Use a fresh directory per run. A failed check can leave test files.
+
+
+## Pager operations
+
+Run `./pager DIRECTORY` with a fresh writable UFS directory on each run.
+The test verifies invalid modes and advice, protection boundaries, holes,
+partial unmaps, shared and private files, anonymous mappings and a child
+writing through an inherited mapping. It checks all five SDK advice values
+and reads back the data after MADV_DONTNEED. The test only uses ordinary
+files. A reopen can use the filesystem cache, so it cannot by itself prove
+that a write reached the block device.

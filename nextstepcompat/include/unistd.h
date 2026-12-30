@@ -4,6 +4,13 @@
 #define NEXTSTEPCOMPAT_UNISTD_H
 #include <ns33-feature-profile.h>
 #include_next <unistd.h>
+/* Native sysconf selectors occupy 0 through 9. */
+#ifndef _SC_PAGESIZE
+#define _SC_PAGESIZE 10
+#endif
+#ifndef _SC_PAGE_SIZE
+#define _SC_PAGE_SIZE _SC_PAGESIZE
+#endif
 #ifdef __cplusplus
 extern "C" {
 #endif

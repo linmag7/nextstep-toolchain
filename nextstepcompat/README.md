@@ -235,13 +235,12 @@ These are scoped compatibility results, not a complete POSIX conformance claim.
 
 sysconf supplies the ten selectors declared by the NEXTSTEP SDK. It uses
 getdtablesize for the process descriptor limit and the SDK's published values
-for the remaining selectors. Unknown selectors fail with EINVAL. This does
-not add newer POSIX feature claims or selectors absent from that SDK.
+for the remaining selectors. Minor 28 adds `_SC_PAGESIZE` and its alias
+`_SC_PAGE_SIZE`. Both query getpagesize at runtime, so the result follows
+the running kernel. Unknown selectors fail with EINVAL.
 
 tests/build-sysconf.py builds an optimized NIHS probe covering the selectors,
-invalid values, errno preservation and forked descriptor cleanup. Static
-execution passed on all four NEXTSTEP targets and Intel OPENSTEP; shared
-execution was checked on Intel OPENSTEP. These are scoped API checks.
+invalid values, errno preservation and forked descriptor cleanup. The test also compares both page-size queries with getpagesize.
 
 The terminal adapters also provide native speed accessors, output draining,
 queue flushing, flow control and timed breaks, plus ctermid. They use the

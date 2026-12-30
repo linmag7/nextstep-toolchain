@@ -247,7 +247,7 @@ commands in this directory with the staged compiler on PATH. The binaries
 are target executables to run in a disposable guest.
 
 ```sh
-for test in portable-libc posix-signatures waitpid waitpid-groups waitpid-restart
+for test in portable-libc posix-signatures waitpid waitpid-groups waitpid-restart memory
 do
     nextstep-gcc -arch i386 -arch m68k -arch sparc -arch hppa \
         -O2 -std=gnu11 -fno-builtin -Werror=incompatible-pointer-types \
@@ -273,3 +273,10 @@ all high-bit byte values in literal, bracket and wildcard matches.
 The large strnlen bounds exercise the m68k terminator-search regression.
 The group test checks the distinct native exit and stop encodings,
 termination by signal and the zero-exit case.
+
+## Sessions and memory mappings
+
+Invoke `./memory` from its own directory. The test maps the second page of
+its own executable, checks Mach protections and partial unmaps, and checks
+private and shared anonymous pages across fork. Its session test runs in
+a child. Use the same compiler flags and shared setup as the wait tests.

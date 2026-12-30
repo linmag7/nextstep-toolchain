@@ -1,0 +1,24 @@
+/* POSIX mappings on top of the original NeXT VM interfaces.
+   SPDX-License-Identifier: 0BSD */
+#ifndef NEXTSTEPCOMPAT_SYS_MMAN_H
+#define NEXTSTEPCOMPAT_SYS_MMAN_H
+#include <sys/types.h>
+#include <stddef.h>
+#include_next <sys/mman.h>
+#define PROT_NONE 0
+#define MAP_FAILED ((void *)-1)
+#define MAP_FILE 0
+#define MAP_FIXED 0x10
+#define MAP_ANON 0x1000
+#define MAP_ANONYMOUS MAP_ANON
+#ifdef __cplusplus
+extern "C" {
+#endif
+/* libsys mmap expects a preallocated region and returns a status code. */
+void *mmap(void *, size_t, int, int, int, off_t) __asm__("_ns33_mmap");
+int munmap(void *, size_t) __asm__("_ns33_munmap");
+int mprotect(void *, size_t, int) __asm__("_ns33_mprotect");
+#ifdef __cplusplus
+}
+#endif
+#endif

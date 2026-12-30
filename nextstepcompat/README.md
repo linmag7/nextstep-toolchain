@@ -254,6 +254,24 @@ This corrects the native formatter exceeding its requested significant-digit
 precision for values such as 123.456, while retaining the standard caller-owned
 buffer contract. Public calls bind to ns33_ symbols and do not replace libsys.
 
+Shared minor 24 adds setsid, mmap, munmap and mprotect. setsid calls the
+SDK's SYS_setsid. Include <sys/mman.h> to select the POSIX signatures
+and the ns33_ entry points, keeping libsys applications on their native ABI.
+Both private and shared mappings support anonymous pages and regular files.
+map_fd supplies private file mappings. Writable shared files require a
+read-write descriptor. The native shared pager needs an existing writable
+reservation. Read-only shared files also have their maximum Mach protection
+restricted. Offsets must be page aligned and fit the native signed 32-bit
+file range. Anonymous mappings use offset zero. Addresses are hints.
+MAP_FIXED returns ENOTSUP for aligned addresses because there is no atomic
+replacement primitive here. Device mappings return ENODEV.
+
+mprotect checks the complete range with vm_region before applying vm_protect.
+The BSD entry point may report success without updating permissions, and
+vm_protect can skip a gap. As with other operations on the same address range,
+callers should synchronize concurrent mapping changes. munmap uses
+vm_deallocate. See the [runtime tests](tests/README.md) for coverage.
+
 Shared minor 23 adds [16 portable musl interfaces](portable/README.md),
 including strlcpy, strlcat, fnmatch, reallocarray, basename and dirname.
 It also adds typed gethostname, fchmod, fchown, mknod, scandir and alphasort

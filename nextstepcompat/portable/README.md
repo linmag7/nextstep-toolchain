@@ -27,3 +27,12 @@ component header overlay.
 [Tests](../tests/README.md) exercise the public headers and normal link
 path. The existing pinned libc-test `functional/string.c` can also run in
 full with `strlcpy` and `strlcat` enabled.
+
+The second adapter patch applies to musl's glob.c. The new glob.h exposes
+the POSIX flags and GLOB_PERIOD. The NeXT directory ABI provides names
+without type information. The adapter checks intermediate matches with
+stat, follows directory links for GLOB_MARK and uses lstat to include
+dangling final links. It sorts each batch with the C-locale strcoll and
+checks the combined result count and offset before allocating the vector.
+It omits musl's tilde and account lookup extensions. Pathname expansion
+uses the SDK PATH_MAX limit and the same single-byte fnmatch as above.

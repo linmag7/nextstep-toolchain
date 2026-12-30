@@ -323,7 +323,9 @@
     "_fchdir",
     "_ns33_msync",
     "_ns33_madvise",
-    "_posix_madvise"
+    "_posix_madvise",
+    "_glob",
+    "_globfree"
   ],
   "canonical_entries": true,
   "data_exports": [

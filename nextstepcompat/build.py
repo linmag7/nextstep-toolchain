@@ -203,6 +203,8 @@ def main():
             units['portable-' + dest.stem] = dest
     run(['patch', '-d', portable_dest, '-p1', '--batch', '--fuzz=0', '-i',
          portable / '0001-nextstep-portable.patch'], output / 'portable-patch.log')
+    run(['patch', '-d', portable_dest, '-p1', '--batch', '--fuzz=0', '-i',
+         portable / '0002-nextstep-glob.patch'], output / 'glob-patch.log')
     libraries = []
     for arch in arches:
         dest = output / arch

@@ -239,3 +239,37 @@ the pinned source adapters and execute the numerical/realtime checks under
 ASan/UBSan. It also runs clock-failures.c with an injected gettimeofday failure.
 This checks propagation of the native error and preservation of the caller's
 output. It does not emulate a target ABI or replace native execution.
+
+## Portable interfaces and waitpid
+
+Use a fresh compiler stage with the rebuilt component installed. Run these
+commands in this directory with the staged compiler on PATH. The binaries
+are target executables to run in a disposable guest.
+
+```sh
+for test in portable-libc posix-signatures waitpid waitpid-groups waitpid-restart
+do
+    nextstep-gcc -arch i386 -arch m68k -arch sparc -arch hppa \
+        -O2 -std=gnu11 -fno-builtin -Werror=incompatible-pointer-types \
+        -Werror=implicit-function-declaration "$test.c" -o "$test"
+done
+nextstep-gcc -arch i386 -arch m68k -arch sparc -arch hppa \
+    -O2 -fno-builtin -Icoverage/upstream/src/common \
+    coverage/upstream/src/functional/string.c coverage/harness.c -o full-string
+```
+
+For shared checks add the new import archive after the sources and install
+the matching shared runtime in the disposable guest. The full string test
+returns zero on success. Run the wait tests in a process with no unrelated
+children. The extra `waitpid --strict-pid` observation checks the [known
+blocking wait4 interruption limitation](../docs/waitpid-investigation.md).
+
+The typed adapter test requires a readable current directory with dot
+entries. It checks both robust mutex error messages, zero, an unknown
+error, short buffers, native argument widths and directory callbacks.
+The portable test uses ordinary public declarations and covers all 16
+interfaces, including unaligned destinations, allocation overflow and
+all high-bit byte values in literal, bracket and wildcard matches.
+The large strnlen bounds exercise the m68k terminator-search regression.
+The group test checks the distinct native exit and stop encodings,
+termination by signal and the zero-exit case.

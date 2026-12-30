@@ -254,10 +254,19 @@ This corrects the native formatter exceeding its requested significant-digit
 precision for values such as 123.456, while retaining the standard caller-owned
 buffer contract. Public calls bind to ns33_ symbols and do not replace libsys.
 
-The wait header exposes libsys's native wait4 entry. Its selector and signal
-semantics differ from POSIX waitpid; no waitpid implementation is exported.
-See [the native wait investigation](docs/waitpid-investigation.md) before using
-it to adapt application-specific child handling.
+Shared minor 23 adds [16 portable musl interfaces](portable/README.md),
+including strlcpy, strlcat, fnmatch, reallocarray, basename and dirname.
+It also adds typed gethostname, fchmod, fchown, mknod, scandir and alphasort
+adapters. The directory functions use the public struct dirent layout and
+typed callbacks. Existing occupied function and data slots stay in place.
+The error adapters now handle the robust mutex errors EOWNERDEAD and
+ENOTRECOVERABLE and report success for error number zero.
+
+waitpid uses native wait4 for positive PIDs and any-child waits and
+SYS_waitpgrp for process-group selection. It supports WNOHANG and WUNTRACED.
+On Intel OPENSTEP a blocking wait4 can resume after a caught signal even
+without SA_RESTART. See [wait semantics](docs/waitpid-investigation.md)
+for the strict interruption regression and remaining qualification work.
 
 rewinddir uses the native BSD seekdir(directory, 0) operation. The POSIX SDK
 prototype alone cannot link on NEXTSTEP, so calls bind to ns33_rewinddir in

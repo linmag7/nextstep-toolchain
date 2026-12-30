@@ -314,7 +314,8 @@
     "_ns33_fchown",
     "_ns33_mknod",
     "_ns33_scandir",
-    "_ns33_alphasort"
+    "_ns33_alphasort",
+    "_waitpid"
   ],
   "canonical_entries": true,
   "data_exports": [

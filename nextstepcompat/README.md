@@ -254,6 +254,23 @@ This corrects the native formatter exceeding its requested significant-digit
 precision for values such as 123.456, while retaining the standard caller-owned
 buffer contract. Public calls bind to ns33_ symbols and do not replace libsys.
 
+Shared minor 28 appends three functions after the 321 existing entries.
+On Intel, including `<string.h>` routes calls and function pointers for
+`memset` through a wrapper that converts the value to unsigned char before
+calling libsys. The Intel word fill can otherwise spread the high bits
+of a negative value to adjacent bytes. Other targets keep their native
+binding. Rebuild callers to pick up this change. Compiler-generated fills
+that bypass the declaration and prebuilt objects still use the system
+implementation. The [byte-fill regression](tests/memset.c) checks both
+call forms, the returned pointer and the surrounding bytes.
+
+The [directory regression](tests/directory-slash.c) covers mkdir and
+rmdir with one or more trailing slashes. The wrappers retry a missing
+mkdir leaf or a rejected rmdir on a directory using the native operation
+without the trailing slashes. They leave intermediate components alone.
+rename retains native behavior. Stripping slashes there could turn a
+directory-only request into a regular file operation.
+
 Shared minor 27 adds five functions, preserving the first 316 branch
 entries. The [target regression](tests/patterns.c) uses a writable UFS
 directory and works on unmodified kernels.

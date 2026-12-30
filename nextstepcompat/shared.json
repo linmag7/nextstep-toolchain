@@ -328,7 +328,9 @@
     "_globfree",
     "_dprintf",
     "_vdprintf",
-    "_ns33_memset"
+    "_ns33_memset",
+    "_ns33_mkdir",
+    "_ns33_rmdir"
   ],
   "canonical_entries": true,
   "data_exports": [

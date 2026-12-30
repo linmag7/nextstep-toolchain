@@ -13,6 +13,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+int mkdir(const char *, mode_t) __asm__("_ns33_mkdir");
 int mkfifo(const char *, mode_t);
 int fchmod(int, mode_t) __asm__("_ns33_fchmod");
 int mknod(const char *, mode_t, dev_t) __asm__("_ns33_mknod");

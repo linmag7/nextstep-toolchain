@@ -23,6 +23,9 @@ long long strtoll(const char *, char **, int);
 unsigned long long strtoull(const char *, char **, int);
 long long atoll(const char *);
 typedef struct { long long quot, rem; } lldiv_t;
+#if defined(__hppa__)
+long labs(long) __asm__("_ns33_labs");
+#endif
 long long llabs(long long);
 lldiv_t lldiv(long long, long long);
 void _Exit(int) __attribute__((__noreturn__, __nothrow__));

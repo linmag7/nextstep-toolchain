@@ -1,6 +1,8 @@
 /* Run with a fresh writable UFS directory as the only argument.
    SPDX-License-Identifier: 0BSD */
 #include <unistd.h>
+#include <limits.h>
+#include <stdlib.h>
 #include <sys/stat.h>
 #include <sys/mman.h>
 #include <fcntl.h>
@@ -172,6 +174,13 @@ int main(int argc, char **argv)
   CHECK(fnmatch("\\\\", "\\", 0) == 0);
   CHECK(fnmatch("\\", "\\", FNM_NOESCAPE) == 0);
   CHECK(fnmatch("a/\\", "a/\\", FNM_PATHNAME) == FNM_NOMATCH);
+  {
+    long (*volatile magnitude)(long) = labs;
+    CHECK(magnitude(0) == 0);
+    CHECK(magnitude(1) == 1 && magnitude(-1) == 1);
+    CHECK(magnitude(LONG_MAX) == LONG_MAX);
+    CHECK(magnitude(-LONG_MAX) == LONG_MAX);
+  }
   int status = advice();
   status |= descriptors();
   status |= paths();

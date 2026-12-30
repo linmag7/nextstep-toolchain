@@ -331,7 +331,8 @@
     "_ns33_memset",
     "_ns33_mkdir",
     "_ns33_rmdir",
-    "_ns33_labs"
+    "_ns33_labs",
+    "_ns33_raise"
   ],
   "canonical_entries": true,
   "data_exports": [

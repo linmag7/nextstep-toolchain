@@ -3,6 +3,7 @@
 #include <unistd.h>
 #include <limits.h>
 #include <stdlib.h>
+#include <signal.h>
 #include <sys/stat.h>
 #include <sys/mman.h>
 #include <fcntl.h>
@@ -176,10 +177,17 @@ int main(int argc, char **argv)
   CHECK(fnmatch("a/\\", "a/\\", FNM_PATHNAME) == FNM_NOMATCH);
   {
     long (*volatile magnitude)(long) = labs;
+    sigset_t one, old, pending;
     CHECK(magnitude(0) == 0);
     CHECK(magnitude(1) == 1 && magnitude(-1) == 1);
     CHECK(magnitude(LONG_MAX) == LONG_MAX);
     CHECK(magnitude(-LONG_MAX) == LONG_MAX);
+    CHECK(!sigemptyset(&one) && !sigaddset(&one, SIGUSR2));
+    CHECK(!sigprocmask(SIG_BLOCK, &one, &old));
+    CHECK(raise(SIGUSR2) == 0);
+    CHECK(!sigpending(&pending) && sigismember(&pending, SIGUSR2) == 1);
+    CHECK(signal(SIGUSR2, SIG_IGN) != SIG_ERR);
+    CHECK(!sigprocmask(SIG_SETMASK, &old, 0));
   }
   int status = advice();
   status |= descriptors();

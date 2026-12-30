@@ -26,6 +26,14 @@
 +/* Use the public single-byte MB_CUR_MAX from stdlib.h. */
  
  #define END 0
+@@ -55,5 +55,6 @@
+ 	}
+ 	*step = 1;
+-	if (pat[0]=='\\' && pat[1] && !(flags & FNM_NOESCAPE)) {
++	if (pat[0]=='\\' && !(flags & FNM_NOESCAPE)) {
++		if (m == 1 || !pat[1]) return UNMATCHABLE;
+ 		*step = 2;
+ 		pat++;
 --- a/src/string/stpncpy.c
 +++ b/src/string/stpncpy.c
 @@ -6,7 +6,7 @@

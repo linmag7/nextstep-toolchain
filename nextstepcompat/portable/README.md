@@ -19,7 +19,9 @@ component header overlay.
 * `reallocarray` checks the product, then calls the checked NeXT `realloc`
   adapter. Its allocation and zero-size behavior follow that adapter.
 * `fnmatch` uses the existing single-byte conversion and wide classification
-  primitives. `FNM_IGNORECASE` aliases `FNM_CASEFOLD`. This introduces neither
+  primitives. A lone trailing escape cannot match. A doubled backslash
+  or FNM_NOESCAPE still permits a literal backslash.
+  `FNM_IGNORECASE` aliases `FNM_CASEFOLD`. This introduces neither
   a multibyte locale nor a general collation engine.
 * `wcpcpy`, `wcpncpy`, `wcscasecmp` and `wcsncasecmp` preserve the SDK's
   16-bit wide character ABI.

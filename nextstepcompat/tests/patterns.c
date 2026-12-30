@@ -6,6 +6,7 @@
 #include <fcntl.h>
 #include <errno.h>
 #include <glob.h>
+#include <fnmatch.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
@@ -166,6 +167,11 @@ int main(int argc, char **argv)
   const char *dir = strrchr(argv[0], '/');
   dir = dir ? dir+1 : argv[0];
   CHECK(!mkdir(dir, 0700) && !chdir(dir));
+  CHECK(fnmatch("\\", "\\", 0) == FNM_NOMATCH);
+  CHECK(fnmatch("*\\", "a\\", 0) == FNM_NOMATCH);
+  CHECK(fnmatch("\\\\", "\\", 0) == 0);
+  CHECK(fnmatch("\\", "\\", FNM_NOESCAPE) == 0);
+  CHECK(fnmatch("a/\\", "a/\\", FNM_PATHNAME) == FNM_NOMATCH);
   int status = advice();
   status |= descriptors();
   status |= paths();

@@ -11,7 +11,7 @@ ssize_t readlink(const char *, char *, size_t);
 int ftruncate(int, off_t);
 int truncate(const char *, off_t);
 int fsync(int);
-int gethostname(char *, int);
+int gethostname(char *, size_t) __asm__("_ns33_gethostname");
 int sethostname(const char *, int);
 int killpg(int, int);
 char *crypt(const char *, const char *);
@@ -23,7 +23,7 @@ int gethostid(void);
 #include <getopt.h>
 int setpgrp(int, int);
 int setpgid(pid_t, pid_t);
-int fchown(int, int, int);
+int fchown(int, uid_t, gid_t) __asm__("_ns33_fchown");
 int symlink(const char *, const char *);
 int chroot(const char *);
 int seteuid(uid_t);

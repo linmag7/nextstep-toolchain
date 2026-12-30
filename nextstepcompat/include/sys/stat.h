@@ -14,10 +14,8 @@
 extern "C" {
 #endif
 int mkfifo(const char *, mode_t);
-/* Preserve the native libc.h signatures, including promoted mode/device
-   arguments, while exposing these functions in their modern headers. */
-int fchmod(int, int);
-int mknod(const char *, int, int);
+int fchmod(int, mode_t) __asm__("_ns33_fchmod");
+int mknod(const char *, mode_t, dev_t) __asm__("_ns33_mknod");
 #ifdef __cplusplus
 }
 #endif

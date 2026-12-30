@@ -308,7 +308,13 @@
     "_wcsncasecmp",
     "_fnmatch",
     "_lfind",
-    "_lsearch"
+    "_lsearch",
+    "_ns33_gethostname",
+    "_ns33_fchmod",
+    "_ns33_fchown",
+    "_ns33_mknod",
+    "_ns33_scandir",
+    "_ns33_alphasort"
   ],
   "canonical_entries": true,
   "data_exports": [

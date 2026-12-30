@@ -1,6 +1,6 @@
 {
   "install_name": "/usr/local/lib/libnextstepcompat.1.shlib",
-  "minor_version": 27,
+  "minor_version": 28,
   "addresses": {
     "text": "0x27000000",
     "data": "0x27100000"
@@ -327,7 +327,8 @@
     "_glob",
     "_globfree",
     "_dprintf",
-    "_vdprintf"
+    "_vdprintf",
+    "_ns33_memset"
   ],
   "canonical_entries": true,
   "data_exports": [

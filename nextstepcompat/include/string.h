@@ -12,6 +12,9 @@
 extern "C" {
 #endif
 char *strstr(const char *, const char *) __asm__("_ns33_strstr");
+#if defined(__i386__)
+void *memset(void *, int, size_t) __asm__("_ns33_memset");
+#endif
 int memcmp(const void *, const void *, size_t) __asm__("_ns33_memcmp");
 int strcmp(const char *, const char *) __asm__("_ns33_strcmp");
 int strncmp(const char *, const char *, size_t) __asm__("_ns33_strncmp");

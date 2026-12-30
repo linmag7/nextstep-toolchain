@@ -1,0 +1,4 @@
+# Keep upstream files byte-identical, including final empty lines.
+src/**/*.c whitespace=-blank-at-eof
+# Unified diffs include a mandatory space on context lines.
+*.patch -whitespace

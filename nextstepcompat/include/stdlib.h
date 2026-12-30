@@ -32,6 +32,8 @@ long double strtold(const char *, char **);
 char *realpath(const char *, char *) __asm__("_ns33_realpath");
 char *mktemp(char *);
 int mkstemp(char *);
+void *reallocarray(void *, size_t, size_t);
+int getsubopt(char **, char *const *, char **);
 int putenv(char *);
 int setenv(const char *, const char *, int);
 int unsetenv(const char *);

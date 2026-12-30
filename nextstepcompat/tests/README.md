@@ -247,7 +247,7 @@ commands in this directory with the staged compiler on PATH. The binaries
 are target executables to run in a disposable guest.
 
 ```sh
-for test in portable-libc posix-signatures waitpid waitpid-groups waitpid-restart memory
+for test in portable-libc posix-signatures waitpid waitpid-groups waitpid-restart memory mapped-file fchdir
 do
     nextstep-gcc -arch i386 -arch m68k -arch sparc -arch hppa \
         -O2 -std=gnu11 -fno-builtin -Werror=incompatible-pointer-types \
@@ -274,9 +274,27 @@ The large strnlen bounds exercise the m68k terminator-search regression.
 The group test checks the distinct native exit and stop encodings,
 termination by signal and the zero-exit case.
 
-## Sessions and memory mappings
+## Sessions, memory mappings and directory descriptors
 
 Invoke `./memory` from its own directory. The test maps the second page of
 its own executable, checks Mach protections and partial unmaps, and checks
 private and shared anonymous pages across fork. Its session test runs in
 a child. Use the same compiler flags and shared setup as the wait tests.
+
+Run `./fchdir` without arguments on stock kernels. This expects ENOSYS.
+On a kernel that advertises the private ABI, run the following in a fresh
+test directory as root. The test drops privileges in a child to check
+search permission. Pass absolute paths and keep the parents searchable.
+
+```sh
+mkdir sample sample/locked
+chmod 000 sample/locked
+touch sample/file
+./fchdir "$PWD/sample" "$PWD/sample/file" "$PWD/sample/locked"
+```
+
+For file tests, give `./mapped-file` a fresh writable UFS directory.
+The test checks that two shared views agree and reopens the file to verify
+the written byte. On an extended kernel, append `extended` to check a
+directory descriptor after renaming the directory and replacing its old
+path. Use a fresh directory per run. A failed check can leave test files.

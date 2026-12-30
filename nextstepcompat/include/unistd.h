@@ -8,6 +8,7 @@
 extern "C" {
 #endif
 ssize_t readlink(const char *, char *, size_t);
+int fchdir(int);
 int ftruncate(int, off_t);
 int truncate(const char *, off_t);
 int fsync(int);

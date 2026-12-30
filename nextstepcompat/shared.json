@@ -1,6 +1,6 @@
 {
   "install_name": "/usr/local/lib/libnextstepcompat.1.shlib",
-  "minor_version": 24,
+  "minor_version": 25,
   "addresses": {
     "text": "0x27000000",
     "data": "0x27100000"
@@ -319,7 +319,8 @@
     "_setsid",
     "_ns33_mmap",
     "_ns33_munmap",
-    "_ns33_mprotect"
+    "_ns33_mprotect",
+    "_fchdir"
   ],
   "canonical_entries": true,
   "data_exports": [

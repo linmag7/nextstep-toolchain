@@ -254,6 +254,11 @@ This corrects the native formatter exceeding its requested significant-digit
 precision for values such as 123.456, while retaining the standard caller-owned
 buffer contract. Public calls bind to ns33_ symbols and do not replace libsys.
 
+Shared minor 25 adds fchdir. It requires a kernel advertising the private
+descriptor-directory ABI through host_kernel_version. Stock NEXTSTEP 3.3
+and OPENSTEP 4.2 return ENOSYS from the adapter. A direct probe of the
+unused system call would deliver SIGSYS. There is no pathname emulation.
+
 Shared minor 24 adds setsid, mmap, munmap and mprotect. setsid calls the
 SDK's SYS_setsid. Include <sys/mman.h> to select the POSIX signatures
 and the ns33_ entry points, keeping libsys applications on their native ABI.

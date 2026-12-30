@@ -42,6 +42,48 @@ static int advice(void)
   return 0;
 }
 
+static int emit(int fd, const char *format, ...)
+{
+  va_list ap;
+  va_start(ap, format);
+  int result = vdprintf(fd, format, ap);
+  va_end(ap);
+  return result;
+}
+
+static int descriptors(void)
+{
+  int fds[2], n = -1;
+  char buf[64], block[4100];
+  const char expected[] = "X\0Y:0042|ok/7|1.25!";
+  CHECK(!pipe(fds));
+  CHECK(dprintf(fds[1], "X%cY:%04d%n", 0, 42, &n) == 8 && n == 8);
+  CHECK(emit(fds[1], "|%2$s/%1$d", 7, "ok") == 5);
+  CHECK(emit(fds[1], "|%.2Lf", 1.25L) == 5);
+  CHECK(write(fds[1], "!", 1) == 1 && !close(fds[1]));
+  CHECK(read(fds[0], buf, sizeof buf) == sizeof expected - 1);
+  CHECK(!memcmp(buf, expected, sizeof expected - 1));
+  CHECK(!close(fds[0]));
+  errno = 0;
+  CHECK(emit(fds[1], "closed") == -1 && errno == EBADF);
+  int fd = open("output", O_CREAT | O_EXCL | O_RDWR, 0600);
+  CHECK(fd >= 0);
+  CHECK(dprintf(fd, "%s", "") == 0);
+  CHECK(dprintf(fd, "%04097d%n%s", 6, &n, "end") == sizeof block && n == 4097);
+  CHECK(lseek(fd, 0, SEEK_SET) == 0);
+  CHECK(read(fd, block, sizeof block) == sizeof block);
+  size_t i = 0;
+  while (i < 4096 && block[i] == '0') i++;
+  CHECK(i == 4096 && !memcmp(block + i, "6end", 4));
+  CHECK(!close(fd));
+  fd = open("output", O_RDONLY);
+  CHECK(fd >= 0);
+  errno = 0;
+  CHECK(dprintf(fd, "%2048d", 3) == -1 && errno == EBADF);
+  CHECK(!close(fd) && !unlink("output"));
+  return 0;
+}
+
 static int errors, stop;
 static int on_error(const char *path, int err)
 {
@@ -125,10 +167,11 @@ int main(int argc, char **argv)
   dir = dir ? dir+1 : argv[0];
   CHECK(!mkdir(dir, 0700) && !chdir(dir));
   int status = advice();
+  status |= descriptors();
   status |= paths();
   CHECK(!chdir(".."));
   if (status) return 1;
   CHECK(!rmdir(dir));
-  printf("advice and glob checks=%d failures=0\n", checks);
+  printf("advice, descriptor output and glob checks=%d failures=0\n", checks);
   return 0;
 }

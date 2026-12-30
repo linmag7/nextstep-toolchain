@@ -107,6 +107,8 @@ def main():
 
     run(['patch', '-d', prepared / 'format', '-p1', '--batch', '--fuzz=0', '-i',
          ROOT / 'format/0002-nextstep-stream-output.patch'], output / 'format-stream-patch.log')
+    run(['patch', '-d', prepared / 'format', '-p1', '--batch', '--fuzz=0', '-i',
+         ROOT / 'format/0003-nextstep-descriptor-output.patch'], output / 'format-descriptor-patch.log')
 
     regex = ROOT / 'regex'
     regex_pin = json.loads((regex / 'sources.json').read_text())

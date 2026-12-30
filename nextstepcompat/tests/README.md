@@ -309,3 +309,14 @@ writing through an inherited mapping. It checks all five SDK advice values
 and reads back the data after MADV_DONTNEED. The test only uses ordinary
 files. A reopen can use the filesystem cache, so it cannot by itself prove
 that a write reached the block device.
+
+## POSIX advice, pathname expansion and descriptor output
+
+Build tests/patterns.c like the smoke test and run ./patterns DIRECTORY
+on a writable UFS volume. Use a fresh directory for each run. The program
+creates a subdirectory named after the executable and removes it on success.
+It exercises all five advice modes, preservation of errno and page data,
+an unmapped gap, descriptor ownership, output larger than the internal
+buffer, embedded zero bytes, positional and long double arguments, failed
+writes, directory links, a dangling link, glob flags and callbacks,
+appended groups, offset overflow and cleanup. It requires no kernel changes.

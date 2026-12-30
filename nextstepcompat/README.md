@@ -254,6 +254,20 @@ This corrects the native formatter exceeding its requested significant-digit
 precision for values such as 123.456, while retaining the standard caller-owned
 buffer contract. Public calls bind to ns33_ symbols and do not replace libsys.
 
+Shared minor 27 adds five functions, preserving the first 316 branch
+entries. The [target regression](tests/patterns.c) uses a writable UFS
+directory and works on unmodified kernels.
+
+* `posix_madvise` in `<sys/mman.h>` accepts the five POSIX_MADV_* constants.
+  It uses the same range checks and Mach policies as madvise, returns an
+  error number directly and preserves errno. An empty range returns EINVAL.
+* [glob and globfree](portable/README.md) in `<glob.h>` use single-byte
+  matching and C-locale sorting. Release results with globfree, including
+  partial results after an aborted directory traversal.
+* [dprintf and vdprintf](format/README.md) in `<stdio.h>` use the existing
+  formatting engine and leave the descriptor open. They support partial
+  writes and interruptions without allocating a complete output string.
+
 Shared minor 26 adds msync and madvise to <sys/mman.h>. Both check
 alignment, reject empty or wrapping ranges and verify all pages before
 requesting a Mach operation. The native BSD madvise entry has no effect.
